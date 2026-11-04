@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_pase_efectivo_tesoreria,pase.efectivo.tesoreria,yaguven.pase.efectivo,group_pase_tesoreria,ru,
+access_pase_efectivo_account_manager,pase.efectivo.account.manager,yaguven.pase.efectivo,account.group_account_manager,ru,
+rule_pase_efectivo_company,Pase de efectivo multicompañía,yaguven.pase.efectivo,,crud,"[('company_id', 'in', company_ids)]"

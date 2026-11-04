@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pase_efectivo_list" model="ir.ui.view">
+        <field name="name">yaguven.pase.efectivo.list</field>
+        <field name="model">yaguven.pase.efectivo</field>
+        <field name="arch" type="xml">
+            <list decoration-bf="state == 'transito'" decoration-warning="state == 'recibido_dif'">
+                <field name="fecha_envio"/>
+                <field name="config_id"/>
+                <field name="session_id" optional="hide"/>
+                <field name="origen_journal_id"/>
+                <field name="destino_journal_id"/>
+                <field name="monto_enviado" sum="Total enviado"/>
+                <field name="monto_recibido" sum="Total recibido"/>
+                <field name="diferencia" sum="Total diferencia"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'transito'"
+                       decoration-warning="state == 'recibido_dif'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pase_efectivo_form" model="ir.ui.view">
+        <field name="name">yaguven.pase.efectivo.form</field>
+        <field name="model">yaguven.pase.efectivo</field>
+        <field name="arch" type="xml">
+            <form create="false" delete="false">
+                <header>
+                    <button name="action_confirmar_recepcion" type="object" string="Confirmar recepción"
+                            class="btn-primary" invisible="state != 'transito'"
+                            groups="yaguven_pase_efectivo.group_pase_tesoreria"/>
+                    <field name="state" widget="statusbar" statusbar_visible="transito,recibido"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Envío (cierre de caja)">
+                            <field name="session_id"/>
+                            <field name="config_id"/>
+                            <field name="origen_journal_id"/>
+                            <field name="monto_enviado"/>
+                            <field name="fecha_envio"/>
+                            <field name="enviado_por_id"/>
+                            <field name="st_line_salida_id"/>
+                        </group>
+                        <group string="Recepción (Tesorería)">
+                            <field name="destino_journal_id"/>
+                            <field name="monto_recibido" readonly="state != 'transito'"
+                                   required="state == 'transito'"/>
+                            <field name="diferencia" invisible="state == 'transito'"/>
+                            <field name="fecha_recepcion" invisible="state == 'transito'"/>
+                            <field name="recibido_por_id" invisible="state == 'transito'"/>
+                            <field name="st_line_entrada_id" invisible="state == 'transito'"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-warning" role="alert" invisible="state != 'recibido_dif'">
+                        La diferencia quedó en la cuenta de transferencia de liquidez y no se registró
+                        como pérdida: hay que resolverla a mano.
+                    </div>
+                    <field name="company_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pase_efectivo_search" model="ir.ui.view">
+        <field name="name">yaguven.pase.efectivo.search</field>
+        <field name="model">yaguven.pase.efectivo</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="config_id"/>
+                <field name="session_id"/>
+                <field name="destino_journal_id"/>
+                <filter name="transito" string="En tránsito" domain="[('state', '=', 'transito')]"/>
+                <filter name="con_dif" string="Con diferencia" domain="[('state', '=', 'recibido_dif')]"/>
+                <filter name="recibidos" string="Recibidos" domain="[('state', 'in', ('recibido', 'recibido_dif'))]"/>
+                <separator/>
+                <filter name="fecha_envio" string="Fecha de envío" date="fecha_envio"/>
+                <group>
+                    <filter name="por_caja" string="Caja" context="{'group_by': 'config_id'}"/>
+                    <filter name="por_estado" string="Estado" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pase_efectivo" model="ir.actions.act_window">
+        <field name="name">Pases de efectivo</field>
+        <field name="res_model">yaguven.pase.efectivo</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_transito': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No hay pases de efectivo pendientes</p>
+            <p>Se generan solos al cerrar la caja de una sucursal que tenga configurada su caja de destino.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_pase_efectivo"
+              name="Pases de efectivo"
+              parent="account.menu_finance"
+              action="action_pase_efectivo"
+              groups="yaguven_pase_efectivo.group_pase_tesoreria,account.group_account_manager"
+              sequence="6"/>
+</odoo>

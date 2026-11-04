@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Un solo rol: quien confirma la recepción del efectivo en la caja de destino.
+        El cajero NO necesita grupo: el pase se crea con sudo al cerrar la caja, y él no puede
+        confirmar su propio envío. Los administradores contables también lo ven (ir.access.csv).
+    -->
+    <record id="module_category_tesoreria" model="ir.module.category">
+        <field name="name">Tesorería</field>
+        <field name="sequence">25</field>
+    </record>
+
+    <record id="privilege_pase_tesoreria" model="res.groups.privilege">
+        <field name="name">Pases de efectivo</field>
+        <field name="category_id" ref="module_category_tesoreria"/>
+        <field name="sequence">10</field>
+    </record>
+
+    <record id="group_pase_tesoreria" model="res.groups">
+        <field name="name">Tesorería: confirmar pases</field>
+        <field name="privilege_id" ref="privilege_pase_tesoreria"/>
+        <field name="comment">Ve los pases de efectivo de las sucursales y confirma lo que recibió en la caja de destino.</field>
+    </record>
+
+</odoo>
