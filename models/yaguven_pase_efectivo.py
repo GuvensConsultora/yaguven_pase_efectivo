@@ -85,10 +85,15 @@ class YaguvenPaseEfectivo(models.Model):
             raise UserError(_('La compañía no tiene configurada la cuenta de transferencia de liquidez.'))
 
         nombre = _('Pase %(sesion)s → %(destino)s', sesion=session.name, destino=destino.name)
+        # La fecha nunca puede quedar ANTES del último movimiento de la sesión: el saldo con el que
+        # abre la próxima caja (current_statement_balance) parte del último extracto y sólo suma los
+        # renglones sueltos con índice posterior, y el índice empieza por la fecha. Una salida con
+        # fecha anterior quedaría fuera y la caja abriría con la plata ya enviada.
+        fecha = max([fields.Date.context_today(self)] + (statement.line_ids.mapped('date') if statement else []))
         salida = self.env['account.bank.statement.line'].sudo().with_context(no_retrieve_partner=True).create({
             'journal_id': cash_pm.journal_id.id,
             'company_id': session.company_id.id,
-            'date': fields.Date.context_today(self),
+            'date': fecha,
             'amount': -monto,
             'payment_ref': _('%s (en tránsito)', nombre),
             'counterpart_account_id': cuenta.id,

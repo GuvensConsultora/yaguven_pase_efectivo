@@ -1,6 +1,6 @@
 {
     "name": "Pase de efectivo de sucursal a Tesorería",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.0.1",
     "summary": "Al cerrar la caja, el efectivo sale en tránsito hacia la caja de destino y Tesorería confirma lo recibido",
     "description": """
 Al cerrar la caja de una sucursal, el efectivo contado (menos el fondo fijo que queda en la
