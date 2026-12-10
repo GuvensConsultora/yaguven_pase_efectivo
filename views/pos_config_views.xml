@@ -7,13 +7,13 @@
         <field name="arch" type="xml">
             <xpath expr="//block[@id='pos_payment_section']" position="inside">
                 <setting id="yg_pase_efectivo" string="Pase de efectivo a Tesorería"
-                         help="Al cerrar la caja, el efectivo contado menos el fondo fijo sale en tránsito hacia esta caja. Tesorería confirma lo recibido. Vacío: no se genera ningún pase.">
+                         help="Al cerrar la caja, lo que el vendedor declara enviar sale en tránsito hacia esta caja. Tesorería confirma lo recibido. Vacío: no se genera ningún pase.">
                     <div class="row mt-2">
                         <label for="pos_yg_pase_destino_journal_id" string="Caja de destino" class="col-lg-4 o_light_label"/>
                         <field name="pos_yg_pase_destino_journal_id"/>
                     </div>
                     <div class="row">
-                        <label for="pos_yg_pase_fondo_fijo" string="Fondo fijo" class="col-lg-4 o_light_label"/>
+                        <label for="pos_yg_pase_fondo_fijo" string="Fondo de referencia" class="col-lg-4 o_light_label"/>
                         <field name="pos_yg_pase_fondo_fijo"/>
                     </div>
                 </setting>

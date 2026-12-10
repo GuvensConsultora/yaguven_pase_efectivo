@@ -77,8 +77,22 @@ class YaguvenPaseEfectivo(models.Model):
             return False
         statement = session.bank_statement_id
         contado = statement.balance_end_real if statement else 0.0
-        monto = session.currency_id.round(contado - config.yg_pase_fondo_fijo)
-        if float_compare(monto, 0.0, precision_rounding=session.currency_id.rounding) <= 0:
+        rounding = session.currency_id.rounding
+        aviso = ''
+        if session.yg_pase_declarado_ok:
+            # Desde 10/12/2026: se manda lo que el vendedor declaró (puede redondear para quedarse
+            # con cambio). Lo que no manda queda en la caja y es la apertura del día siguiente.
+            monto = session.currency_id.round(session.yg_pase_declarado)
+            if float_compare(monto, contado, precision_rounding=rounding) > 0:
+                # La ventana de cierre no lo deja pasar; si igual llega, nunca se saca más de lo contado.
+                aviso = _(' Declaró %(dec)s, más que lo contado: se envió lo contado.', dec=monto)
+                monto = session.currency_id.round(contado)
+            origen = _('declarado por el vendedor')
+        else:
+            # Sin declaración (punto de venta con la versión anterior en pantalla): cálculo de siempre.
+            monto = session.currency_id.round(contado - config.yg_pase_fondo_fijo)
+            origen = _('contado menos fondo de referencia, sin declaración del vendedor')
+        if float_compare(monto, 0.0, precision_rounding=rounding) <= 0:
             return False
         cuenta = session.company_id.transfer_account_id
         if not cuenta:
@@ -110,8 +124,10 @@ class YaguvenPaseEfectivo(models.Model):
             'st_line_salida_id': salida.id,
         })
         pase.message_post(body=_(
-            'Enviado al cerrar la caja: %(monto)s %(moneda)s (contado %(contado)s, fondo fijo %(fondo)s).',
-            monto=monto, moneda=session.currency_id.name, contado=contado, fondo=config.yg_pase_fondo_fijo))
+            'Enviado al cerrar la caja: %(monto)s %(moneda)s (%(origen)s). Contado %(contado)s, '
+            'queda en la caja %(queda)s, fondo de referencia %(fondo)s.%(aviso)s',
+            monto=monto, moneda=session.currency_id.name, origen=origen, contado=contado,
+            queda=session.currency_id.round(contado - monto), fondo=config.yg_pase_fondo_fijo, aviso=aviso))
         return pase
 
     # -------------------------------------------------------------- recepción

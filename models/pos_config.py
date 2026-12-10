@@ -11,13 +11,14 @@ class PosConfig(models.Model):
         string='Caja de destino del efectivo',
         domain="[('type', 'in', ('cash', 'bank')), ('company_id', '=', company_id)]",
         check_company=True,
-        help='Al cerrar la caja, el efectivo contado (menos el fondo fijo) sale en tránsito hacia '
+        help='Al cerrar la caja, lo que el vendedor declara enviar sale en tránsito hacia '
              'esta caja. Tesorería confirma la recepción. Vacío: no se genera ningún pase.',
     )
     yg_pase_fondo_fijo = fields.Monetary(
-        string='Fondo fijo que queda en la sucursal',
+        string='Fondo de referencia de la sucursal',
         currency_field='currency_id',
-        help='Importe que queda en el cajón al cerrar. Se envía sólo lo que lo supera.',
+        help='Cambio que conviene dejar en la caja. Al cerrar, el sistema sugiere enviar lo contado '
+             'menos este importe; el vendedor puede redondear y lo que no envía queda en la caja.',
     )
 
     @api.constrains('yg_pase_destino_journal_id', 'yg_pase_fondo_fijo')
